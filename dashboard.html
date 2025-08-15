@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Monitoring System - Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .logo h1 {
+            color: #1976d2;
+            font-size: 24px;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2196f3, #21cbf3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 15px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #666;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(135deg, #2196f3, #21cbf3);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h2 {
+            color: #1976d2;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            background: rgba(33, 150, 243, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2196f3, #21cbf3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .trend-up {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+
+        .trend-down {
+            background: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 25px;
+        }
+
+        .patients-table {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            padding: 12px 20px;
+            border: 2px solid #e3f2fd;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 300px;
+        }
+
+        .search-box:focus {
+            border-color: #2196f3;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e3f2fd;
+        }
+
+        th {
+            background: rgba(33, 150, 243, 0.1);
+            color: #1976d2;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        td {
+            color: #555;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-critical {
+            background: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+        }
+
+        .status-stable {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+
+        .status-warning {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+
+        .alert-badge {
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(244, 67, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">PM</div>
+                <h1>PatientMonitor</h1>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active">
+                        <span class="nav-icon">📊</span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">👥</span>
+                        Patients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">🛏️</span>
+                        Beds
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">📱</span>
+                        Devices
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">🚨</span>
+                        Alerts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">📈</span>
+                        Vitals
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">👨‍⚕️</span>
+                        Users
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h2>Patient Monitoring Dashboard</h2>
+                <div class="user-info">
+                    <div class="user-avatar">DR</div>
+                    <div>
+                        <div style="font-weight: 600;">Dr. Admin</div>
+                        <div style="font-size: 12px; color: #666;">Healthcare Administrator</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #4caf50, #66bb6a);">👥</div>
+                        <div class="stat-trend trend-up">+2.3%</div>
+                    </div>
+                    <div class="stat-value">142</div>
+                    <div class="stat-label">Total Patients</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #ff9800, #ffb74d);">🛏️</div>
+                        <div class="stat-trend trend-down">-1.2%</div>
+                    </div>
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">Occupied Beds</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon pulse-animation" style="background: linear-gradient(135deg, #f44336, #ef5350);">🚨</div>
+                        <div class="stat-trend trend-up">+15.7%</div>
+                    </div>
+                    <div class="stat-value">23</div>
+                    <div class="stat-label">Active Alerts</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #2196f3, #42a5f5);">📱</div>
+                        <div class="stat-trend trend-up">+0.5%</div>
+                    </div>
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">Connected Devices</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">Patient Vitals Overview</h3>
+                    <canvas id="vitalsChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Alert Distribution</h3>
+                    <canvas id="alertChart" width="200" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="patients-table">
+                <div class="table-header">
+                    <h3 class="chart-title">Recent Patient Activity</h3>
+                    <input type="text" class="search-box" placeholder="Search patients...">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Bed</th>
+                            <th>Status</th>
+                            <th>Heart Rate</th>
+                            <th>BP</th>
+                            <th>Last Update</th>
+                            <th>Alerts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody">
+                        <tr>
+                            <td>P001</td>
+                            <td>John Smith</td>
+                            <td>ICU-101</td>
+                            <td><span class="status-badge status-stable">Stable</span></td>
+                            <td>78 BPM</td>
+                            <td>120/80</td>
+                            <td>2 min ago</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>P002</td>
+                            <td>Sarah Johnson</td>
+                            <td>ICU-102</td>
+                            <td><span class="status-badge status-critical">Critical</span></td>
+                            <td>102 BPM</td>
+                            <td>180/95</td>
+                            <td>1 min ago</td>
+                            <td><span class="alert-badge">3</span></td>
+                        </tr>
+                        <tr>
+                            <td>P003</td>
+                            <td>Michael Davis</td>
+                            <td>ICU-103</td>
+                            <td><span class="status-badge status-warning">Monitoring</span></td>
+                            <td>65 BPM</td>
+                            <td>110/75</td>
+                            <td>5 min ago</td>
+                            <td><span class="alert-badge">1</span></td>
+                        </tr>
+                        <tr>
+                            <td>P004</td>
+                            <td>Emily Wilson</td>
+                            <td>ICU-104</td>
+                            <td><span class="status-badge status-stable">Stable</span></td>
+                            <td>72 BPM</td>
+                            <td>115/78</td>
+                            <td>3 min ago</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>P005</td>
+                            <td>David Brown</td>
+                            <td>ICU-105</td>
+                            <td><span class="status-badge status-stable">Stable</span></td>
+                            <td>80 BPM</td>
+                            <td>125/82</td>
+                            <td>4 min ago</td>
+                            <td>0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Vitals Chart
+        const vitalsCtx = document.getElementById('vitalsChart').getContext('2d');
+        new Chart(vitalsCtx, {
+            type: 'line',
+            data: {
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                datasets: [
+                    {
+                        label: 'Heart Rate (BPM)',
+                        data: [72, 75, 78, 82, 79, 76, 74],
+                        borderColor: '#f44336',
+                        backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Blood Pressure (Systolic)',
+                        data: [120, 118, 125, 130, 128, 122, 120],
+                        borderColor: '#2196f3',
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'SpO2 (%)',
+                        data: [98, 97, 98, 96, 97, 98, 99],
+                        borderColor: '#4caf50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+
+        // Alert Distribution Chart
+        const alertCtx = document.getElementById('alertChart').getContext('2d');
+        new Chart(alertCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Critical', 'Warning', 'Info'],
+                datasets: [{
+                    data: [8, 12, 3],
+                    backgroundColor: [
+                        '#f44336',
+                        '#ff9800',
+                        '#2196f3'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Real-time updates simulation
+        function updateDashboard() {
+            // Simulate real-time data updates
+            const heartRates = document.querySelectorAll('tbody tr td:nth-child(5)');
+            heartRates.forEach(cell => {
+                const currentRate = parseInt(cell.textContent);
+                const variation = Math.floor(Math.random() * 6) - 3; // -3 to +3
+                const newRate = Math.max(60, Math.min(120, currentRate + variation));
+                cell.textContent = newRate + ' BPM';
+            });
+
+            // Update last update times
+            const updateTimes = document.querySelectorAll('tbody tr td:nth-child(7)');
+            updateTimes.forEach((cell, index) => {
+                const minutes = Math.floor(Math.random() * 10) + 1;
+                cell.textContent = minutes + ' min ago';
+            });
+        }
+
+        // Update dashboard every 30 seconds
+        setInterval(updateDashboard, 30000);
+
+        // Search functionality
+        document.querySelector('.search-box').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
